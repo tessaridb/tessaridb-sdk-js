@@ -40,6 +40,7 @@ export type Shape =
   | { kind: 'uuid' }
   | { kind: 'table' }
   | { kind: 'regex' }
+  | { kind: 'fold-state' }
   | { kind: 'record'; id: RecordId['kind'] }
   | { kind: 'array'; of: Shape | readonly Shape[] }
   | { kind: 'set'; of: Shape | readonly Shape[] }
@@ -49,6 +50,25 @@ export type Shape =
 
 /** Table names as the answer's names block gives them, inverted for reading. */
 export type Names = ReadonlyMap<string, number>;
+
+// A value read from JSON with no declared shape — the inside of a fold's
+// state is the one place this happens. JSON blurs integer with float and
+// none with null, so the reading is structural.
+function untyped(json: JsonValue | undefined): Value {
+  if (json === null || json === undefined) return { kind: 'null' };
+  if (typeof json === 'boolean') return { kind: 'bool', value: json };
+  if (typeof json === 'number') {
+    return Number.isInteger(json)
+      ? { kind: 'integer', value: BigInt(json) }
+      : { kind: 'float', value: json };
+  }
+  if (typeof json === 'string') return { kind: 'string', value: json };
+  if (Array.isArray(json)) return { kind: 'array', items: json.map(untyped) };
+  return {
+    kind: 'object',
+    fields: new Map(Object.entries(json).map(([name, item]) => [name, untyped(item)])),
+  };
+}
 
 function refuse(what: string, json: JsonValue | undefined): never {
   throw new InterpretError(
@@ -280,6 +300,21 @@ export function interpret(
       return { kind: 'table', id: tableId(text(json, 'a table'), names, 'a table') };
     case 'regex':
       return { kind: 'regex', pattern: text(json, 'a regex') };
+    case 'fold-state': {
+      // `{"$fold_state": name, "state": …}` — the one shape that names
+      // itself, because JSON has no literal for a fold's state. The inner
+      // state has no declared shape; it is read structurally, and a client
+      // that only displays it loses nothing.
+      if (typeof json !== 'object' || json === null || Array.isArray(json)) {
+        refuse("a fold's state", json);
+      }
+      const held = json as Record<string, JsonValue>;
+      return {
+        kind: 'fold-state',
+        fold: text(held['$fold_state'], "a fold's name"),
+        state: untyped(held['state']),
+      };
+    }
     case 'record':
       return record(text(json, 'a record'), shape.id, names);
     case 'array':

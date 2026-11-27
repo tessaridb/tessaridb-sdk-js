@@ -35,7 +35,10 @@ export type Value =
   | { kind: 'set'; items: Value[] }
   | { kind: 'range'; start: Bound; end: Bound }
   | { kind: 'geometry'; shape: Geometry }
-  | { kind: 'regex'; pattern: string };
+  | { kind: 'regex'; pattern: string }
+  // A fold's state: the fold's name travels with the state so a merge offered
+  // another fold's state can refuse rather than mis-add.
+  | { kind: 'fold-state'; fold: string; state: Value };
 
 /** A record's identity within its table. The four variants are fixed forever. */
 export type RecordId =

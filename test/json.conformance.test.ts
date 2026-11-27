@@ -32,6 +32,10 @@ const UNRECOVERABLE = new Map([
     'float-negative-zero',
     'a float -0.0 is written `0`, as +0.0 and the integer 0 both are',
   ],
+  [
+    'fold-state-of-none-is-null',
+    "a state's none is written null — the one position none is not omitted — and reads back as null",
+  ],
 ]);
 
 type Json = Record<string, unknown>;
@@ -42,6 +46,8 @@ function shapeOf(notation: Json): Shape {
   switch (key) {
     case 'float_bits':
       return { kind: 'float' };
+    case 'fold_state':
+      return { kind: 'fold-state' };
     case 'record': {
       const id = Object.keys((body as Json)['id'] as Json)[0];
       return {

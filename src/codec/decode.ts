@@ -72,6 +72,12 @@ export function readValue(r: ByteReader): Value {
       return { kind: 'geometry', shape: readGeometry(r) };
     case TAG.regex:
       return { kind: 'regex', pattern: r.text('regex pattern') };
+    case TAG.foldState:
+      return {
+        kind: 'fold-state',
+        fold: r.text("a fold's name"),
+        state: readValue(r),
+      };
     default:
       // Never a guess. A codec that infers the type from what follows reads a
       // newer format as a plausible wrong value, and nothing downstream can tell.
