@@ -130,6 +130,10 @@ export function valueOf(json: Json): Value {
       return { kind: 'geometry', shape: geometryOf(body as Json) };
     case 'regex':
       return { kind: 'regex', pattern: body as string };
+    case 'fold_state': {
+      const held = body as { fold: string; state: Json };
+      return { kind: 'fold-state', fold: held.fold, state: valueOf(held.state) };
+    }
     default:
       throw new Error(`the corpus used a value tag this reader does not know: ${tag}`);
   }

@@ -21,6 +21,7 @@ const TAG = {
   set: 0x0f,
   geometry: 0x10,
   regex: 0x11,
+  foldState: 0x12,
 } as const;
 
 const NUMBER = { integer: 0x01, float: 0x02, decimal: 0x03 } as const;
@@ -140,6 +141,11 @@ export function writeValue(w: ByteWriter, value: Value): void {
       // disagree about what is valid.
       w.u8(TAG.regex);
       w.text(value.pattern);
+      return;
+    case 'fold-state':
+      w.u8(TAG.foldState);
+      w.text(value.fold);
+      writeValue(w, value.state);
       return;
   }
 }
