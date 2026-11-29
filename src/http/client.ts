@@ -21,6 +21,7 @@
  * on the first authenticated call and presents the token thereafter.
  */
 
+import { App } from './app.ts';
 import {
   ProtocolError,
   RefusalError,
@@ -147,6 +148,17 @@ export class HttpClient {
   constructor(options: HttpOptions) {
     this.#origin = `${options.secure === true ? 'https' : 'http'}://${options.host}:${options.port}`;
     this.#credentials = options.credentials;
+  }
+
+  /**
+   * The app surface (ADR-0149), bound to one database: sign-in with a
+   * password, an API key, or a declared door, and the whole `/v1` route
+   * family as methods — records with a query builder, spaces with their
+   * structure operations, buckets with signed URLs, graphs, series, declared
+   * operations and the database's self-description.
+   */
+  app(namespace: string, database: string): App {
+    return new App(this.#origin, namespace, database);
   }
 
   /** The token this client holds, if it has opened a session. Opaque — 64 hex characters. */

@@ -101,5 +101,7 @@ export { readGeometry, GeoJsonError } from './http/geojson.ts';
 export { readAnswerBody, readOutcome } from './http/answer.ts';
 export type { HttpOutcome, Plan, Row } from './http/answer.ts';
 export { HttpClient, HttpError, ElsewhereError } from './http/client.ts';
+export { App, Bucket, Graph, Operation, Records, Series, Space } from './http/app.ts';
+export type { Page as AppPage } from './http/app.ts';
 export { NotAnEventError } from './http/events.ts';
 export type { FileEntry, Health, HttpOptions } from './http/client.ts';

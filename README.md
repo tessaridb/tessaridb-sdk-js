@@ -40,18 +40,19 @@ A class this build does not know reads as `unknown`, which is not retriable.
 
 ## What works today
 
-|                                                    |                                               |
-| -------------------------------------------------- | --------------------------------------------- |
-| value codec — all seventeen types, both directions | **done**, 54/54 corpus vectors                |
-| wire connection, greeting, statements, answers     | **done**, exercised against a running node    |
-| change subscription                                | **done**, exercised against a running node    |
-| a feed narrowed by a condition, and its progress   | **done**, exercised against a running node    |
-| query builder                                      | **done**, 38/38 corpus, 26 executed by a node |
-| HTTP surface — objects, files, backup, health      | **done**, exercised against a running node    |
-| session token — §5.8                               | **done**, open once, `Bearer` thereafter      |
-| wire over a WebSocket (`GET /wire`) — browsers     | **done**, live suite on both transports       |
-| following a redirect — §3.12, over TCP             | **done**, against scripted nodes              |
-| `/watch`, `/metrics`, `POST /password`             | not yet                                       |
+|                                                                                             |                                               |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| value codec — all seventeen types, both directions                                          | **done**, 54/54 corpus vectors                |
+| wire connection, greeting, statements, answers                                              | **done**, exercised against a running node    |
+| change subscription                                                                         | **done**, exercised against a running node    |
+| a feed narrowed by a condition, and its progress                                            | **done**, exercised against a running node    |
+| query builder                                                                               | **done**, 38/38 corpus, 26 executed by a node |
+| HTTP surface — objects, files, backup, health                                               | **done**, exercised against a running node    |
+| session token — §5.8                                                                        | **done**, open once, `Bearer` thereafter      |
+| wire over a WebSocket (`GET /wire`) — browsers                                              | **done**, live suite on both transports       |
+| following a redirect — §3.12, over TCP                                                      | **done**, against scripted nodes              |
+| app surface (ADR-0149) — auth, records builder, spaces, buckets, graphs, series, operations | **done**, exercised against a running node    |
+| `/watch`, `/metrics`, `POST /password`                                                      | not yet                                       |
 
 `HEAD` on the file routes is **deliberately** not offered rather than pending. The
 node reads the whole object and discards the body, so it costs the server exactly
